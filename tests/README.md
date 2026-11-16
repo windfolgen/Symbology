@@ -73,3 +73,17 @@ examples. The template test checks exact rational residuals and certifies the
 complete invariant spaces using an independent modular rank calculation.
 Sanitizer tests cover both matrix and tensor readers; they require a runtime
 that permits AddressSanitizer and LeakSanitizer to inspect the process.
+
+## Wolfram square-root regression
+
+With a working Wolfram kernel and the normal SparseRREF package installation:
+
+```bash
+wolframscript -file tests/gensqrtd_regression.wls
+```
+
+This loads `SymbolBootstrap.wl` and checks independent-root counts and exact
+dlog derivatives for overlapping radicands, constant shifts, product
+dependencies, extracted square factors, and a rational alphabet. It exits
+nonzero on failure. These checks require a local Wolfram installation and
+are separate from the public GitHub Actions jobs.

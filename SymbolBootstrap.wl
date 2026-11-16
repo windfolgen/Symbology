@@ -145,7 +145,11 @@ GenSqrtD[alphabetExpr_?VectorQ,OptionsPattern[]]:=Module[{alpexpr,dlogexpr,vars,
 alpexpr=alphabetExpr/.Power[a_,k_]/;IntegerQ[k-1/2]:>Power[Factor[a],Floor[k]]sqrt[Factor[a]]//.{sqrt[a_*b_^k_Integer]:>sqrt[a*If[OddQ[k],b,1]] b^Quotient[k,2],sqrt[b_^k_Integer]:>If[OddQ[k],sqrt[b],1]* b^Quotient[k,2]};sqrtlist1=SortBy[Union@Cases[alpexpr,_sqrt,\[Infinity]],ByteCount];
 (* Z2 row reduce to get independent sqrt *)
 If[sqrtlist1=!={},SmartPrintTemporary[" Z2 row reducing the roots...",OptionValue["Verbose"]];irrpolys=SortBy[DeleteCases[Union@Flatten[sqrtlist1/.{sqrt[a_Times]:>List@@a}/.sqrt->List],_?NumberQ],ByteCount];
-With[{irrpolys$pm=DeleteDuplicatesBy[{#,Factor[-#]}&/@irrpolys,Sort]},irrpolys=irrpolys$pm[[All,1]];sqrtlist2=sqrtlist1//.Flatten[MapIndexed[{#1[[1]]->p[#2[[1]]],#1[[2]]->-p[#2[[1]]]}&,irrpolys$pm]]];
+With[{irrpolys$pm=DeleteDuplicatesBy[{#,Factor[-#]}&/@irrpolys,Sort]},
+irrpolys=irrpolys$pm[[All,1]];
+With[{factorRules=Flatten[MapIndexed[{#1[[1]]->p[#2[[1]]],#1[[2]]->-p[#2[[1]]]}&,irrpolys$pm]]},
+(* Match whole factors; recursive replacement can consume subsums of other factors. *)
+sqrtlist2=(sqrt[Times@@(Replace[#,factorRules,{0}]&/@ToList[Times][#[[1]]])]&)/@sqrtlist1]];
 With[{mat=NullSpace[(Exponent[#,Array[p,Length[irrpolys]]]&/@sqrtlist2[[All,1]])\[Transpose],Modulus->2]},
 rules=Table[With[{terms=DeleteCases[sqrtlist2^vec,1]},terms[[-1]]->Factor[(PowerExpand[Sqrt[Times@@terms/.sqrt->Identity]]Times@@terms[[;;-2]])/(Times@@terms[[;;-2,1]])]]/.Thread[Array[p,Length[irrpolys]]->irrpolys],{vec,mat}]];
 alpexpr=Factor[alpexpr/.Dispatch[rules]]/.sqrt[a_]:>sqrt[Expand[a]];sqrtlist1=SortBy[Union@Cases[alpexpr,_sqrt,\[Infinity]],ByteCount];];
